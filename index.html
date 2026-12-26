@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snack Bar — مكينة البيع</title>
+  <style>
+    :root {
+      --bg: #141210;
+      --machine: #ff6a00;
+      --machine-dark: #c94e00;
+      --glass: #1c1f24;
+      --slot: #2a2f37;
+      --text: #fff8f2;
+      --muted: #b8b2aa;
+      --led: #39ff88;
+      --accent: #ffb703;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 18px;
+      font-family: Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top, #261d16, var(--bg));
+      color: var(--text);
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .wrap { grid-template-columns: 1fr; }
+    }
+
+    .machine {
+      background: linear-gradient(180deg, var(--machine), var(--machine-dark));
+      border-radius: 26px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+      border: 3px solid rgba(255,255,255,0.16);
+    }
+
+    .marquee {
+      background: #111;
+      color: var(--accent);
+      text-align: center;
+      padding: 12px;
+      border-radius: 16px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      margin-bottom: 14px;
+      border: 2px solid #333;
+    }
+
+    .marquee span {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 400;
+      margin-top: 3px;
+    }
+
+    .window {
+      background: var(--glass);
+      border-radius: 18px;
+      padding: 14px;
+      border: 4px solid #0e1013;
+      box-shadow: inset 0 0 28px rgba(0,0,0,0.75);
+    }
+
+    .shelves {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .shelves { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .slot {
+      background: var(--slot);
+      border-radius: 12px;
+      padding: 8px;
+      border: 2px solid #3b424d;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      position: relative;
+      text-align: center;
+    }
+
+    .slot:hover, .slot.active {
+      transform: translateY(-2px);
+      border-color: var(--led);
+      box-shadow: 0 0 12px rgba(57,255,136,0.28);
+    }
+
+    .slot-code {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: #0d0f12;
+      color: var(--led);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      z-index: 2;
+    }
+
+    .slot img {
+      width: 100%;
+      height: 112px;
+      object-fit: contain;
+      background: #14171c;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .slot-price {
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .pickup {
+      margin-top: 14px;
+      background: #0d0f12;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      border: 2px dashed #444;
+      color: var(--muted);
+      font-size: 13px;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .pickup img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      background: #1d2128;
+      border-radius: 8px;
+    }
+
+    .panel {
+      background: #1b1d22;
+      border-radius: 22px;
+      padding: 18px;
+      border: 1px solid #2e333d;
+      box-shadow: 0 14px 34px rgba(0,0,0,0.4);
+    }
+
+    .lcd {
+      background: #08130d;
+      color: var(--led);
+      font-family: "Courier New", monospace;
+      border-radius: 14px;
+      padding: 14px;
+      border: 2px solid #1c442c;
+      margin-bottom: 14px;
+    }
+
+    .lcd-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+
+    .lcd-price {
+      font-size: 26px;
+      font-weight: 800;
+      text-align: left;
+      color: var(--led);
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .key {
+      background: #2b303a;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 0;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .key:active { transform: scale(0.96); }
+    .key.clear { background: #6b2424; }
+    .key.ok { background: #1d6f42; }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .btn {
+      flex: 1;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-add { background: var(--machine); color: #fff; }
+    .btn-reset { background: #343a46; color: #fff; }
+
+    .cart-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .cart-list {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .cart-item {
+      background: #242830;
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .cart-item button {
+      background: #8c2d2d;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+
+    .total-box {
+      background: #121418;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .checkout {
+      width: 100%;
+      background: #25d366;
+      color: #0b1c11;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="machine">
+      <div class="marquee">
+        SNACK BAR
+        <span>اضغط على المنتج أو أدخل رقمه في اللوحة</span>
+      </div>
+
+      <div class="window">
+        <div class="shelves" id="shelves"></div>
+        <div class="pickup" id="pickup">منطقة الاستلام: اختر منتجاً من المكينة</div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div class="lcd">
+        <div class="lcd-row">
+          <span>الخانة: <strong id="lcdCode">--</strong></span>
+          <span id="lcdStatus">جاهز</span>
+        </div>
+        <div class="lcd-row">
+          <span>المنتج: <strong id="lcdName">لم يتم الاختيار</strong></span>
+        </div>
+        <div class="lcd-price" id="lcdPrice">0.00 ر.س</div>
+      </div>
+
+      <div class="keypad" id="keypad"></div>
+
+      <div class="actions">
+        <button class="btn btn-add" id="addBtn">إضافة للسلة</button>
+        <button class="btn btn-reset" id="clearCartBtn">تفريغ الكل</button>
+      </div>
+
+      <div class="cart-title">
+        <span>الطلبات المختارة</span>
+        <span id="cartCount">0</span>
+      </div>
+      <div class="cart-list" id="cartList"></div>
+
+      <div class="total-box">
+        <span>الإجمالي</span>
+        <span id="totalPrice">0.00 ر.س</span>
+      </div>
+      <button class="checkout" id="checkoutBtn">تأكيد الطلب</button>
+    </aside>
+  </div>
+
+  <script>
+    const CURRENCY = "ر.س";
+    const items = [
+      { code: "1",  name: "مكينة سناك بار",   price: 15, file: "1798208149499.png" },
+      { code: "2",  name: "مشروب بارد 2",     price: 8,  file: "1798208615887.png" },
+      { code: "3",  name: "كوكيز",           price: 7,  file: "1798208633104.png" },
+      { code: "4",  name: "ويفر / سناك 4",    price: 6,  file: "1798208646343.png" },
+      { code: "5",  name: "كوكي دو بيتس",     price: 12, file: "1798208660772.png" },
+      { code: "6",  name: "حلى تيراميسو",     price: 14, file: "1798208670354.png" },
+      { code: "7",  name: "مشروب غازي",       price: 5,  file: "1798208696039.png" },
+      { code: "8",  name: "منتج 8",           price: 6,  file: "1798208708025.png" },
+      { code: "9",  name: "منتج 9",           price: 9,  file: "1798208718579.png" },
+      { code: "10", name: "منتج 10",          price: 10, file: "1798208737130.png" },
+      { code: "11", name: "منتج 11",          price: 8,  file: "1798208748100.png" },
+      { code: "12", name: "منتج 12",          price: 7,  file: "1798208761867.png" },
+      { code: "13", name: "منتج 13",          price: 11, file: "1798208775317.png" },
+      { code: "14", name: "منتج 14",          price: 9,  file: "1798208787888.png" },
+      { code: "15", name: "منتج 15",          price: 6,  file: "1798208800170.png" },
+      { code: "16", name: "منتج 16",          price: 10, file: "1798208809399.png" },
+      { code: "17", name: "منتج 17",          price: 12, file: "1798208822772.png" }
+    ];
+
+    let typedCode = "";
+    let selectedItem = null;
+    let cart = [];
+
+    const shelvesEl = document.getElementById("shelves");
+    const keypadEl = document.getElementById("keypad");
+    const lcdCodeEl = document.getElementById("lcdCode");
+    const lcdNameEl = document.getElementById("lcdName");
+    const lcdPriceEl = document.getElementById("lcdPrice");
+    const lcdStatusEl = document.getElementById("lcdStatus");
+    const pickupEl = document.getElementById("pickup");
+    const cartListEl = document.getElementById("cartList");
+    const cartCountEl = document.getElementById("cartCount");
+    const totalPriceEl = document.getElementById("totalPrice");
+
+    function renderShelves() {
+      shelvesEl.innerHTML = items.map(item => `
+        <div class="slot" data-code="${item.code}" onclick="selectByCode('${item.code}')">
+          <span class="slot-code">#${item.code}</span>
+          <img src="${item.file}" alt="${item.name}" />
+          <div class="slot-price">${item.price} ${CURRENCY}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderKeypad() {
+      const keys = ["1","2","3","4","5","6","7","8","9","مسح","0","تأكيد"];
+      keypadEl.innerHTML = keys.map(k => {
+        const cls = k === "مسح" ? "key clear" : k === "تأكيد" ? "key ok" : "key";
+        return `<button class="${cls}" onclick="pressKey('${k}')">${k}</button>`;
+      }).join("");
+    }
+
+    function highlightSlot(code) {
+      document.querySelectorAll(".slot").forEach(el => {
+        el.classList.toggle("active", el.dataset.code === code);
+      });
+    }
+
+    function selectByCode(code) {
+      const found = items.find(i => i.code === String(code));
+      typedCode = String(code);
+      highlightSlot(code);
+
+      if (!found) {
+        selectedItem = null;
+        lcdCodeEl.textContent = typedCode;
+        lcdNameEl.textContent = "رقم غير موجود";
+        lcdPriceEl.textContent = `-- ${CURRENCY}`;
+        lcdStatusEl.textContent = "خطأ";
+        return;
+      }
+
+      selectedItem = found;
+      lcdCodeEl.textContent = `#${found.code}`;
+      lcdNameEl.textContent = found.name;
+      lcdPriceEl.textContent = `${found.price.toFixed(2)} ${CURRENCY}`;
+      lcdStatusEl.textContent = "محدد";
+      pickupEl.innerHTML = `
+        <img src="${found.file}" alt="${found.name}" />
+        <span>تم اختيار <strong>#${found.code} ${found.name}</strong> — السعر: <strong>${found.price} ${CURRENCY}</strong></span>
+      `;
+    }
+
+    function pressKey(k) {
+      if (k === "مسح") {
+        typedCode = "";
+        selectedItem = null;
+        highlightSlot("");
+        lcdCodeEl.textContent = "--";
+        lcdNameEl.textContent = "لم يتم الاختيار";
+        lcdPriceEl.textContent = `0.00 ${CURRENCY}`;
+        lcdStatusEl.textContent = "جاهز";
+        return;
+      }
+      if (k === "تأكيد") {
+        if (selectedItem) addToCart();
+        return;
+      }
+      if (typedCode.length >= 2) typedCode = "";
+      typedCode += k;
+      selectByCode(typedCode);
+    }
+
+    function addToCart() {
+      if (!selectedItem) {
+        lcdStatusEl.textContent = "اختر رقماً أولاً";
+        return;
+      }
+      const existing = cart.find(c => c.code === selectedItem.code);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...selectedItem, qty: 1 });
+      }
+      lcdStatusEl.textContent = "أُضيف للسلة";
+      renderCart();
+    }
+
+    function removeFromCart(code) {
+      cart = cart.filter(c => c.code !== code);
+      renderCart();
+    }
+
+    function renderCart() {
+      const totalQty = cart.reduce((sum, c) => sum + c.qty, 0);
+      const total = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+      cartCountEl.textContent = `${totalQty} عنصر`;
+      totalPriceEl.textContent = `${total.toFixed(2)} ${CURRENCY}`;
+
+      if (!cart.length) {
+        cartListEl.innerHTML = `<div class="cart-item"><span>السلة فارغة</span><span>0 ${CURRENCY}</span></div>`;
+        return;
+      }
+
+      cartListEl.innerHTML = cart.map(c => `
+        <div class="cart-item">
+          <span>#${c.code} ${c.name} × ${c.qty}</span>
+          <div>
+            <strong>${(c.price * c.qty).toFixed(2)} ${CURRENCY}</strong>
+            <button onclick="removeFromCart('${c.code}')">حذف</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("addBtn").addEventListener("click", addToCart);
+    document.getElementById("clearCartBtn").addEventListener("click", () => {
+      cart = [];
+      renderCart();
+    });
+
+    document.getElementById("checkoutBtn").addEventListener("click", () => {
+      if (!cart.length) {
+        alert("اختر منتجاً من المكينة أولاً.");
+        return;
+      }
+      const summary = cart.map(c => `#${c.code} ${c.name} (${c.qty})`).join("، ");
+      const total = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+      alert(`تم تجهيز الطلب:\n${summary}\nالإجمالي: ${total.toFixed(2)} ${CURRENCY}`);
+    });
+
+    renderShelves();
+    renderKeypad();
+    renderCart();
+  </script>
+</body>
+</html>
