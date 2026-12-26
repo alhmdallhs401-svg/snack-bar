@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snack Bar — مكينة البيع</title>
+  <style>
+    :root {
+      --bg: #120f0d;
+      --orange: #ff6200;
+      --orange-dark: #c44700;
+      --panel: #1a1d22;
+      --led: #39ff88;
+      --accent: #ffc233;
+      --text: #fff8f2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at top, #2c1b10, var(--bg));
+      color: var(--text);
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .wrap { grid-template-columns: 1fr; }
+    }
+
+    /* هيكل المكينة الحقيقية */
+    .machine-shell {
+      position: relative;
+      background: linear-gradient(180deg, var(--orange), var(--orange-dark));
+      border-radius: 26px;
+      padding: 18px 18px 22px;
+      box-shadow: 0 22px 55px rgba(0,0,0,0.6), inset 0 2px 0 rgba(255,255,255,0.28);
+      border: 4px solid #7d2c00;
+    }
+
+    .machine-header {
+      background: #141414;
+      border-radius: 16px;
+      padding: 12px 16px;
+      text-align: center;
+      margin-bottom: 14px;
+      border: 2px solid #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .machine-header img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #222;
+    }
+
+    .machine-header h1 {
+      margin: 0;
+      font-size: 22px;
+      color: var(--accent);
+      letter-spacing: 1px;
+    }
+
+    .machine-header p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #bdb7b0;
+    }
+
+    /* واجهة الزجاج اللي داخلها المنتجات */
+    .glass-case {
+      background:
+        linear-gradient(135deg, rgba(255,255,255,0.06) 0%, transparent 45%),
+        #181b20;
+      border-radius: 18px;
+      padding: 14px;
+      border: 5px solid #0b0d10;
+      box-shadow: inset 0 0 32px rgba(0,0,0,0.85);
+    }
+
+    .shelves {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .shelves { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .slot {
+      background: #252930;
+      border-radius: 12px;
+      padding: 8px 6px 6px;
+      border: 2px solid #3a404b;
+      border-bottom: 6px solid #101216;
+      cursor: pointer;
+      position: relative;
+      text-align: center;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+      user-select: none;
+    }
+
+    .slot:hover {
+      border-color: var(--led);
+      transform: translateY(-2px);
+    }
+
+    .slot.in-cart {
+      border-color: var(--led);
+      box-shadow: 0 0 12px rgba(57,255,136,0.3);
+    }
+
+    .slot-code {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      background: #0d0f12;
+      color: var(--led);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+      z-index: 2;
+    }
+
+    .slot-qty {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      background: var(--orange);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      min-width: 22px;
+      height: 22px;
+      line-height: 22px;
+      border-radius: 99px;
+      padding: 0 5px;
+      z-index: 2;
+      display: none;
+    }
+
+    .slot.in-cart .slot-qty {
+      display: block;
+    }
+
+    .slot img {
+      width: 100%;
+      height: 92px;
+      object-fit: contain;
+      background: #14171c;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .slot-price {
+      margin-top: 6px;
+      background: #0e1014;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 0;
+      border-radius: 6px;
+    }
+
+    /* فتحة الاستلام أسفل المكينة */
+    .dispenser {
+      margin-top: 14px;
+      background: #0c0e11;
+      border-radius: 14px;
+      padding: 10px 12px;
+      border: 3px solid #2b2f38;
+      box-shadow: inset 0 8px 18px rgba(0,0,0,0.85);
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      color: #9e9992;
+      font-size: 12px;
+    }
+
+    .dispenser img {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+      background: #1e222a;
+      border-radius: 7px;
+      border: 1px solid #39ff88;
+    }
+
+    /* لوحة الشاشة والسلة */
+    .panel {
+      background: var(--panel);
+      border-radius: 22px;
+      padding: 16px;
+      border: 1px solid #2f343e;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.45);
+    }
+
+    .lcd {
+      background: #07140d;
+      color: var(--led);
+      font-family: "Courier New", monospace;
+      border-radius: 14px;
+      padding: 14px;
+      border: 2px solid #1d4a30;
+      margin-bottom: 12px;
+    }
+
+    .lcd-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .lcd-total {
+      font-size: 26px;
+      font-weight: 800;
+      text-align: left;
+      color: var(--led);
+    }
+
+    .cart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 12px 0 8px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .btn-clear {
+      background: #353b47;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .cart-list {
+      max-height: 260px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .cart-item {
+      background: #242830;
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      gap: 8px;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .qty-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: none;
+      background: #3a404c;
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .checkout {
+      width: 100%;
+      background: #25d366;
+      color: #0b1c11;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- هيكل المكينة -->
+    <section class="machine-shell">
+      <div class="machine-header">
+        <img src="1798208615887.png" alt="Snack Bar" />
+        <div>
+          <h1>SNACK BAR</h1>
+          <p>اضغط على أي منتج لإضافته مباشرة (تقدر تختار أكثر من واحد)</p>
+        </div>
+      </div>
+
+      <div class="glass-case">
+        <div class="shelves" id="shelves"></div>
+        <div class="dispenser" id="dispenser">
+          منطقة الاستلام: المنتجات المختارة تنزل هنا
+        </div>
+      </div>
+    </section>
+
+    <!-- شاشة السعر والسلة (بدون لوحة الأرقام) -->
+    <aside class="panel">
+      <div class="lcd">
+        <div class="lcd-top">
+          <span>آخر منتج: <strong id="lcdCode">--</strong></span>
+          <span id="lcdStatus">جاهز</span>
+        </div>
+        <div style="font-size:13px; margin-bottom:4px;" id="lcdMsg">اختر المنتجات من المكينة</div>
+        <div class="lcd-total" id="lcdTotal">0.00 ر.س</div>
+      </div>
+
+      <div class="cart-header">
+        <span>السلة (<span id="cartCount">0</span>)</span>
+        <button class="btn-clear" id="clearCartBtn">تفريغ الكل</button>
+      </div>
+      <div class="cart-list" id="cartList"></div>
+
+      <button class="checkout" id="checkoutBtn">تأكيد الطلب</button>
+    </aside>
+  </div>
+
+  <script>
+    const CURRENCY = "ر.س";
+
+    const items = [
+      { code: "1",  name: "مشروب بارد 1",  price: 15, file: "1798208149499.png" },
+      { code: "2",  name: "كوكيز 2",       price: 7,  file: "1798208633104.png" },
+      { code: "3",  name: "سينابون 3",     price: 10, file: "1798208646343.png" },
+      { code: "4",  name: "كوكي دو بيتس",  price: 14, file: "1798208660772.png" },
+      { code: "5",  name: "حلى تيراميسو",  price: 12, file: "1798208670354.png" },
+      { code: "6",  name: "مشروب غازي",    price: 6,  file: "1798208696039.png" },
+      { code: "7",  name: "مشروب بارد 7",  price: 9,  file: "1798208708025.png" },
+      { code: "8",  name: "سناك 8",        price: 8,  file: "1798208718579.png" },
+      { code: "9",  name: "منتج 9",        price: 10, file: "1798208737130.png" },
+      { code: "10", name: "منتج 10",       price: 8,  file: "1798208748100.png" },
+      { code: "11", name: "منتج 11",       price: 7,  file: "1798208761867.png" },
+      { code: "12", name: "منتج 12",       price: 11, file: "1798208775317.png" },
+      { code: "13", name: "منتج 13",       price: 9,  file: "1798208787888.png" },
+      { code: "14", name: "منتج 14",       price: 6,  file: "1798208800170.png" },
+      { code: "15", name: "منتج 15",       price: 10, file: "1798208809399.png" },
+      { code: "16", name: "منتج 16",       price: 12, file: "1798208822772.png" }
+    ];
+
+    let cart = [];
+
+    const shelvesEl = document.getElementById("shelves");
+    const dispenserEl = document.getElementById("dispenser");
+    const lcdCodeEl = document.getElementById("lcdCode");
+    const lcdStatusEl = document.getElementById("lcdStatus");
+    const lcdMsgEl = document.getElementById("lcdMsg");
+    const lcdTotalEl = document.getElementById("lcdTotal");
+    const cartListEl = document.getElementById("cartList");
+    const cartCountEl = document.getElementById("cartCount");
+
+    function getQty(code) {
+      const found = cart.find(c => c.code === code);
+      return found ? found.qty : 0;
+    }
+
+    function renderShelves() {
+      shelvesEl.innerHTML = items.map(item => {
+        const qty = getQty(item.code);
+        return `
+          <div class="slot ${qty > 0 ? 'in-cart' : ''}" onclick="addByCode('${item.code}')">
+            <span class="slot-code">#${item.code}</span>
+            <span class="slot-qty">${qty}</span>
+            <img src="${item.file}" alt="${item.name}" />
+            <div class="slot-price">${item.price} ${CURRENCY}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addByCode(code) {
+      const item = items.find(i => i.code === String(code));
+      if (!item) return;
+
+      const existing = cart.find(c => c.code === item.code);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...item, qty: 1 });
+      }
+
+      lcdCodeEl.textContent = `#${item.code}`;
+      lcdStatusEl.textContent = "تمت الإضافة";
+      lcdMsgEl.textContent = `${item.name} (${item.price} ${CURRENCY})`;
+      updateAll();
+    }
+
+    function changeQty(code, delta
