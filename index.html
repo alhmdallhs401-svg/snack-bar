@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سناك بار | SNACK BAR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-orange: #FF6200;
+      --machine-orange: #FF5D00;
+      --machine-dark: #B93B00;
+      --glass-dark: #15171C;
+      --panel-bg: #20232A;
+      --neon-green: #39E58C;
+      --cream: #FFF8F2;
+      --lcd-bg: #0D1412;
+      --lcd-text: #7CFFB2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-orange);
+      color: var(--cream);
+      font-family: 'Cairo', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* خلفية موحّدة بدون إطار */
+    .stage {
+      min-height: 100dvh;
+      width: 100%;
+      background: radial-gradient(circle at 50% 25%, #FF771A 0%, var(--bg-orange) 58%, #E65200 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 10px 28px;
+      position: relative;
+    }
+
+    /* زر سلة خفيف عائم في الزاوية */
+    .cart-fab {
+      position: fixed;
+      top: 14px;
+      inset-inline-start: 14px;
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(21, 23, 28, 0.85);
+      backdrop-filter: blur(8px);
+      color: var(--cream);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .cart-fab span.count {
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--neon-green);
+      color: #09140E;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* جسم الماكينة المدمج في الخلفية */
+    .vending-machine {
+      width: min(94vw, 560px);
+      background: linear-gradient(180deg, #FF6A08 0%, var(--machine-orange) 52%, #E84E00 100%);
+      border-radius: 22px 22px 10px 10px;
+      padding: 18px 18px 14px;
+      box-shadow:
+        0 26px 55px rgba(85, 22, 0, 0.42),
+        inset 0 2px 0 rgba(255, 255, 255, 0.35);
+      position: relative;
+    }
+
+    .marquee {
+      text-align: center;
+      padding: 4px 8px 14px;
+      line-height: 1.15;
+    }
+
+    .marquee h1 {
+      font-size: clamp(28px, 6.5vw, 44px);
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #FFFFFF;
+      text-shadow: 0 3px 10px rgba(95, 22, 0, 0.35);
+    }
+
+    .marquee .ar-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: clamp(20px, 4.8vw, 30px);
+      font-weight: 800;
+      color: #FFF4E8;
+      margin-top: 2px;
+    }
+
+    .machine-body {
+      display: grid;
+      grid-template-columns: 1fr 118px;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    /* واجهة الزجاج والرفوف */
+    .glass-window {
+      position: relative;
+      background: linear-gradient(180deg, #1E242B 0%, #101318 100%);
+      border-radius: 14px;
+      padding: 12px 10px 14px;
+      border: 4px solid #D84800;
+      box-shadow:
+        inset 0 0 28px rgba(175, 235, 255, 0.14),
+        inset 0 10px 18px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    /* انعكاس زجاجي خفيف */
+    .glass-window::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, rgba(255, 255, 255, 0.12) 0%, transparent 38%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .shelves-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px 8px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .slot {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      padding-bottom: 6px;
+      border-bottom: 4px solid rgba(225, 232, 240, 0.35);
+      border-radius: 4px;
+      transition: transform 0.18s ease;
+    }
+
+    .slot:hover {
+      transform: translateY(-2px);
+    }
+
+    .slot.selected {
+      outline: 2px solid var(--neon-green);
+      outline-offset: 2px;
+      border-radius: 8px;
+    }
+
+    .coil-row {
+      width: 82%;
+      height: 8px;
+      background: repeating-linear-gradient(
+        90deg,
+        #6B7280 0 3px,
+        #1F2937 3px 6px
+      );
+      border-radius: 999px;
+      margin-bottom: -14px;
+      z-index: 1;
+      opacity: 0.75;
+    }
+
+    .slot.spin .coil-row {
+      animation: coilSpin 0.45s ease-in-out 2;
+    }
+
+    @keyframes coilSpin {
+      0%, 100% { transform: scaleX(1); }
+      50% { transform: scaleX(0.65); }
+    }
+
+    .slot img {
+      width: 100%;
+      height: 62px;
+      object-fit: contain;
+      position: relative;
+      z-index: 2;
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.45));
+    }
+
+    .slot-meta {
+      margin-top: 4px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+      font-size: 9.5px;
+      font-weight: 700;
+    }
+
+    .slot-code {
+      background: #F3F4F6;
+      color: #111827;
+      padding: 0 4px;
+      border-radius: 3px;
+    }
+
+    .slot-price {
+      color: var(--neon-green);
+      white-space: nowrap;
+    }
+
+    .slot-qty {
+      position: absolute;
+      top: -4px;
+      inset-inline-end: -2px;
+      z-index: 5;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--neon-green);
+      color: #07130C;
+      font-size: 10px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slot.has-qty .slot-qty {
+      display: flex;
+    }
+
+    /* لوحة التحكم الجانبية */
+    .control-panel {
+      background: var(--panel-bg);
+      border-radius: 12px;
+      padding: 10px 8px;
+      border: 2px solid #C83E00;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      align-items: center;
+    }
+
+    .lcd-screen {
+      width: 100%;
+      background: var(--lcd-bg);
+      border: 1px solid rgba(124, 255, 178, 0.25);
+      border-radius: 6px;
+      padding: 7px 6px;
+      color: var(--lcd-text);
+      font-size: 10px;
+      line-height: 1.45;
+      text-align: center;
+      min-height: 52px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .keypad {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .key-btn {
+      height: 28px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #2D323C;
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .key-btn:active {
+      background: var(--neon-green);
+      color: #0B140E;
+    }
+
+    .slot-slot {
+      width: 82%;
+      height: 6px;
+      border-radius: 999px;
+      background: #0B0D10;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .wholesale-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: #FFD7B0;
+      text-align: center;
+    }
+
+    .dispense-mini-btn {
+      width: 100%;
+      padding: 6px 4px;
+      border-radius: 7px;
+      border: none;
+      background: var(--neon-green);
+      color: #09140E;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* فتحة الاستلام السفلية */
+    .delivery-chute {
+      margin-top: 14px;
+      height: 82px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #7A2300 0%, #240B03 38%, #120602 100%);
+      border: 3px solid #D94B00;
+      box-shadow: inset 0 10px 22px rgba(0, 0, 0, 0.75);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .chute-label {
+      font-size: 11px;
+      color: rgba(255, 248, 242, 0.45);
+      letter-spacing: 0.4px;
+    }
+
+    .dropped-item {
+      position: fixed;
+      z-index: 60;
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+      pointer-events: none;
+      animation: dropToChute 0.72s cubic-bezier(0.35, 0.05, 0.85, 0.55) forwards;
+    }
+
+    @keyframes dropToChute {
+      0% {
+        transform: translate(-50%, -50%) scale(1) rotate(0deg);
+        opacity: 1;
+      }
+      72% {
+        transform: translate(-50%, 160px) scale(0.92) rotate(16deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(-50%, 210px) scale(0.75) rotate(0deg);
+        opacity: 0;
+      }
+    }
+
+    .chute-flash {
+      position: absolute;
+      inset: 0;
+      background: rgba(57, 229, 140, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .delivery-chute.received .chute-flash {
+      opacity: 1;
+    }
+
+    /* أرجل الماكينة */
+    .legs {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 26px;
+      margin-top: 2px;
+    }
+
+    .leg {
+      width: 18px;
+      height: 12px;
+      background: #231F20;
+      border-radius: 0 0 4px 4px;
+    }
+
+    /* درج السلة */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(0, 0, 0, 0.58);
+      display: none;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer {
+      width: min(370px, 92vw);
+      height: 100%;
+      background: #181A20;
+      border-inline-start: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 10px;
+    }
+
+    .close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: transparent;
+      color: var(--cream);
+      cursor: pointer;
+    }
+
+    .drawer-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cart-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .cart-item img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+    }
+
+    .checkout-btn {
+      width: 100%;
+      padding: 11px;
+      border-radius: 10px;
+      border: none;
+      background: var(--neon-green);
+      color: #09140E;
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    @media (max-width: 520px) {
+      .machine-body {
+        grid-template-columns: 1fr 94px;
+        gap: 8px;
+      }
+      .slot img {
+        height: 48px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <button class="cart-fab" id="openCartBtn" type="button">
+      <span>السلة</span>
+      <span class="count" id="cartCount">0</span>
+      <span id="cartTotalMini">0 ر.س</span>
+    </button>
+
+    <section class="vending-machine" aria-label="ماكينة سناك بار">
+      <header class="marquee">
+        <h1>SNACK BAR</h1>
+        <div class="ar-title">سناك بار 🍪</div>
+      </header>
+
+      <div class="machine-body">
+        <div class="glass-window">
+          <div class="shelves-grid" id="shelvesGrid"></div>
+        </div>
+
+        <aside class="control-panel" aria-label="لوحة التحكم">
+          <div class="lcd-screen" id="lcdScreen">
+            <div>اختر رقم</div>
+            <strong>01 - 16</strong>
+          </div>
+
+          <div class="keypad" id="keypad">
+            <button class="key-btn" data-key="1" type="button">1</button>
+            <button class="key-btn" data-key="2" type="button">2</button>
+            <button class="key-btn" data-key="3" type="button">3</button>
+            <button class="key-btn" data-key="4" type="button">4</button>
+            <button class="key-btn" data-key="5" type="button">5</button>
+            <button class="key-btn" data-key="6" type="button">6</button>
+            <button class="key-btn" data-key="7" type="button">7</button>
+            <button class="key-btn" data-key="8" type="button">8</button>
+            <button class="key-btn" data-key="9" type="button">9</button>
+            <button class="key-btn" data-key="CLR" type="button">C</button>
+            <button class="key-btn" data-key="0" type="button">0</button>
+            <button class="key-btn" data-key="OK" type="button">✓</button>
+          </div>
+
+          <div class="slot-slot"></div>
+          <div class="wholesale-tag">سعر الجملة</div>
+          <button class="dispense-mini-btn" id="dispenseSelectedBtn" type="button">إنزال</button>
+        </aside>
+      </div>
+
+      <div class="delivery-chute" id="deliveryChute">
+        <div class="chute-flash"></div>
+        <span class="chute-label" id="chuteLabel">فتحة استلام الطلب</span>
+      </div>
+
+      <div class="legs">
+        <div class="leg"></div>
+        <div class="leg"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="drawer-backdrop" id="drawerBackdrop">
+    <aside class="drawer">
+      <div class="drawer-head">
+        <div>
+          <h3>سلة سناك بار</h3>
+          <div id="drawerTotal" style="color: var(--neon-green); font-size: 13px; font-weight: 700;">المجموع: 0 ر.س</div>
+        </div>
+        <button class="close-btn" id="closeCartBtn" type="button">✕</button>
+      </div>
+      <div class="drawer-list" id="drawerList"></div>
+      <button class="checkout-btn" id="checkoutBtn" type="button">إتمام الطلب</button>
+    </aside>
+  </div>
+
+  <script>
+    // بدّلي أسماء الصور هنا إذا كانت مختلفة في جذر المستودع
+    const items = [
+      { code: "01", name: "مشروب بارد", price: 15, img: "./snack1.png" },
+      { code: "02", name: "سينابون بوكس", price: 7, img: "./snack2.png" },
+      { code: "03", name: "كوكيز كيس", price: 10, img: "./snack3.png" },
+      { code: "04", name: "كيكة محلاة", price: 14, img: "./snack4.png" },
+      { code: "05", name: "كوكي دو", price: 12, img: "./snack5.png" },
+      { code: "06", name: "آيس ماتشا", price: 6, img: "./snack6.png" },
+      { code: "07", name: "مشروب غازي", price: 9, img: "./snack7.png" },
+      { code: "08", name: "عصير منعش", price: 8, img: "./snack8.png" },
+      { code: "09", name: "سناك مقرمش", price: 10, img: "./snack9.png" },
+      { code: "10", name: "كوب كوكيز", price: 8, img: "./snack10.png" },
+      { code: "11", name: "علبة بسكويت", price: 7, img: "./snack11.png" },
+      { code: "12", name: "كوب حلى", price: 11, img: "./snack12.png" },
+      { code: "13", name: "بوكس ميني", price: 13, img: "./snack13.png" },
+      { code: "14", name: "ويفر شوكولاتة", price: 6, img: "./snack14.png" },
+      { code: "15", name: "بار مكسرات", price: 9, img: "./snack15.png" },
+      { code: "16", name: "تارت صغير", price: 12, img: "./snack16.png" }
+    ];
+
+    const cart = new Map();
+    let typedCode = "";
+    let selectedCode = "01";
+
+    const shelvesGrid = document.getElementById("shelvesGrid");
+    const lcdScreen = document.getElementById("lcdScreen");
+    const deliveryChute = document.getElementById("deliveryChute");
+    const chuteLabel = document.getElementById("chuteLabel");
+
+    function updateLcd(line1, line2) {
+      lcdScreen.innerHTML = `<div>${line1}</div><strong>${line2}</strong>`;
+    }
+
+    function renderShelves() {
+      shelvesGrid.innerHTML = "";
+      items.forEach((item) => {
+        const slot = document.createElement("div");
+        slot.className = "slot";
+        slot.dataset.code = item.code;
+        slot.innerHTML = `
+          <span class="slot-qty">0</span>
+          <div class="coil-row"></div>
+          <img src="${item.img}" alt="${item.name}" onerror="this.style.opacity='0.25'" />
+          <div class="slot-meta">
+            <span class="slot-code">${item.code}</span>
+            <span class="slot-price">${item.price} ر.س</span>
+          </div>
+        `;
+        slot.addEventListener("click", () => {
+          selectSlot(item.code);
+          dispenseItem(item, slot);
+        });
+        shelvesGrid.appendChild(slot);
+      });
+      highlightSelected();
+    }
+
+    function selectSlot(code) {
+      selectedCode = code;
+      const item = items.find((i) => i.code === code);
+      if (item) {
+        updateLcd(`خانة ${item.code}`, `${item.price} ر.س`);
+      }
+      highlightSelected();
+    }
+
+    function highlightSelected() {
+      document.querySelectorAll(".slot").forEach((el) => {
+        el.classList.toggle("selected", el.dataset.code === selectedCode);
+      });
+    }
+
+    function dispenseItem(item, slotEl) {
+      if (slotEl) {
+        slotEl.classList.add("spin");
+        setTimeout(() => slotEl.classList.remove("spin"), 920);
+
+        const imgEl = slotEl.querySelector("img");
+        const rect = imgEl.getBoundingClientRect();
+        const flyer = document.createElement("img");
+        flyer.src = item.img;
+        flyer.className = "dropped-item";
+        flyer.style.left = `${rect.left + rect.width / 2}px`;
+        flyer.style.top = `${rect.top + rect.height / 2}px`;
+        document.body.appendChild(flyer);
+        setTimeout(() => flyer.remove(), 750);
+      }
+
+      const prev = cart.get(item.code) || { ...item, qty: 0 };
+      prev.qty += 1;
+      cart.set(item.code, prev);
+
+      deliveryChute.classList.add("received");
+      chuteLabel.textContent = `نزل: ${item.name} (${item.code})`;
+      setTimeout(() => deliveryChute.classList.remove("received"), 650);
+
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      let totalQty = 0;
+      let totalPrice = 0;
+      const rows = [];
+
+      items.forEach((item) => {
+        const entry = cart.get(item.code);
+        const qty = entry ? entry.qty : 0;
+        const slotEl = shelvesGrid.querySelector(`[data-code="${item.code}"]`);
+        if (slotEl) {
+          slotEl.classList.toggle("has-qty", qty > 0);
+          slotEl.querySelector(".slot-qty").textContent = qty;
+        }
+        if (qty > 0) {
+          totalQty += qty;
+          totalPrice += qty * item.price;
+          rows.push(`
+            <div class="cart-item">
+              <img src="${item.img}" alt="${item.name}" onerror="this.style.opacity='0.2'" />
+              <div style="flex:1;">
+                <div style="font-size:13px;font-weight:700;">#${item.code} ${item.name}</div>
+                <div style="font-size:12px;color:var(--neon-green);">${qty} × ${item.price} ر.س</div>
+              </div>
+            </div>
+          `);
+        }
+      });
+
+      document.getElementById("cartCount").textContent = totalQty;
+      document.getElementById("cartTotalMini").textContent = `${totalPrice} ر.س`;
+      document.getElementById("drawerTotal").textContent = `المجموع: ${totalPrice} ر.س`;
+      document.getElementById("drawerList").innerHTML =
+        rows.join("") || `<p style="opacity:0.7;font-size:13px;">السلة فارغة — اضغطي على أي منتج داخل الماكينة.</p>`;
+    }
+
+    document.querySelectorAll(".key-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const k = btn.dataset.key;
+        if (k === "CLR") {
+          typedCode = "";
+          updateLcd("ممسوح", "01 - 16");
+          return;
+        }
+        if (k === "OK") {
+          const normalized = typedCode.padStart(2, "0");
+          const item = items.find((i) => i.code === normalized);
+          typedCode = "";
+          if (item) {
+            selectSlot(item.code);
+            dispenseItem(item, shelvesGrid.querySelector(`[data-code="${item.code}"]`));
+          } else {
+            updateLcd("رقم غير متاح", "01 - 16");
+          }
+          return;
+        }
+        typedCode = (typedCode + k).slice(-2);
+        updateLcd("الرمز", typedCode);
+      });
+    });
+
+    document.getElementById("dispenseSelectedBtn").addEventListener("click", () => {
+      const item = items.find((i) => i.code === selectedCode);
+      if (item) dispenseItem(item, shelvesGrid.querySelector(`[data-code="${item.code}"]`));
+    });
+
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    document.getElementById("openCartBtn").addEventListener("click", () => drawerBackdrop.classList.add("open"));
+    document.getElementById("closeCartBtn").addEventListener("click", () => drawerBackdrop.classList.remove("open"));
+    drawerBackdrop.addEventListener("click", (e) => {
+      if (e.target === drawerBackdrop) drawerBackdrop.classList.remove("open");
+    });
+
+    document.getElementById("checkoutBtn").addEventListener("click", () => {
+      cart.clear();
+      updateCartUI();
+      updateLcd("تم الطلب", "بالعافية");
+      drawerBackdrop.classList.remove("open");
+    });
+
+    renderShelves();
+    updateCartUI();
+  </script>
+</body>
+</html>
