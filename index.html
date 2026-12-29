@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سناك بار | SNACK BAR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-orange: #FF5D00;
+      --neon-green: #39E58C;
+      --cream: #FFF8F2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg-orange);
+      color: var(--cream);
+      font-family: 'Cairo', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* خلفية برتقالية موحّدة بدون إطار */
+    .stage {
+      min-height: 100dvh;
+      width: 100%;
+      background: radial-gradient(circle at 50% 25%, #FF771A 0%, var(--bg-orange) 62%, #E64E00 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 6px 24px;
+      position: relative;
+    }
+
+    /* زر السلة العائم */
+    .cart-fab {
+      position: fixed;
+      top: 14px;
+      inset-inline-start: 14px;
+      z-index: 50;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(21, 23, 28, 0.86);
+      backdrop-filter: blur(8px);
+      color: var(--cream);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .cart-fab .count {
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--neon-green);
+      color: #09140E;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* حاوية الماكينة الأصلية */
+    .machine-wrap {
+      position: relative;
+      width: min(96vw, 560px);
+      aspect-ratio: 3 / 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .machine-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+      filter: drop-shadow(0 24px 40px rgba(70, 18, 0, 0.45));
+    }
+
+    /* منطقة الزجاج فوق الرفوف */
+    .glass-overlay {
+      position: absolute;
+      top: 26.8%;
+      left: 24.5%;
+      width: 40.5%;
+      height: 36.8%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 2px;
+      z-index: 10;
+    }
+
+    .slot {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 1px 1px 4px;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+
+    .slot:hover,
+    .slot:active {
+      transform: scale(1.06);
+      background: rgba(57, 229, 140, 0.14);
+    }
+
+    .slot img {
+      width: 92%;
+      height: 82%;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.42));
+      pointer-events: none;
+    }
+
+    .slot-qty {
+      position: absolute;
+      top: 0;
+      inset-inline-end: 0;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 3px;
+      border-radius: 999px;
+      background: var(--neon-green);
+      color: #07130C;
+      font-size: 9.5px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .slot.has-qty .slot-qty {
+      display: flex;
+    }
+
+    .slot-price {
+      position: absolute;
+      bottom: 1px;
+      background: rgba(12, 14, 18, 0.85);
+      color: var(--neon-green);
+      font-size: 7.5px;
+      font-weight: 700;
+      padding: 0 3px;
+      border-radius: 3px;
+      line-height: 1.2;
+      pointer-events: none;
+    }
+
+    /* شاشة صغيرة فوق فتحة الماكينة تظهر آخر منتج نزل */
+    .chute-toast {
+      position: absolute;
+      bottom: 15%;
+      left: 28%;
+      width: 34%;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: rgba(10, 14, 12, 0.86);
+      border: 1px solid rgba(57, 229, 140, 0.45);
+      color: var(--neon-green);
+      font-size: 10px;
+      font-weight: 700;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .chute-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* حركة نزول المنتج لفتحة الاستلام */
+    .dropped-item {
+      position: fixed;
+      z-index: 60;
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      pointer-events: none;
+      animation: dropToChute 0.72s cubic-bezier(0.35, 0.05, 0.85, 0.55) forwards;
+    }
+
+    @keyframes dropToChute {
+      0% {
+        transform: translate(-50%, -50%) scale(1) rotate(0deg);
+        opacity: 1;
+      }
+      72% {
+        transform: translate(-50%, 155px) scale(0.92) rotate(14deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(-50%, 215px) scale(0.75) rotate(0deg);
+        opacity: 0;
+      }
+    }
+
+    /* درج السلة */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(0, 0, 0, 0.58);
+      display: none;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer {
+      width: min(370px, 92vw);
+      height: 100%;
+      background: #181A20;
+      border-inline-start: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 10px;
+    }
+
+    .close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: transparent;
+      color: var(--cream);
+      cursor: pointer;
+    }
+
+    .drawer-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cart-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .cart-item img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+    }
+
+    .remove-btn {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: var(--cream);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-family: inherit;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .checkout-btn {
+      width: 100%;
+      padding: 11px;
+      border-radius: 10px;
+      border: none;
+      background: var(--neon-green);
+      color: #09140E;
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <button class="cart-fab" id="openCartBtn" type="button">
+      <span>السلة</span>
+      <span class="count" id="cartCount">0</span>
+      <span id="cartTotalMini">0 ر.س</span>
+    </button>
+
+    <div class="machine-wrap">
+      <!-- بدّلي ./machine.png باسم صورة الماكينة في جذر المستودع -->
+      <img class="machine-img" src="./machine.png" alt="ماكينة سناك بار" onerror="this.style.opacity='0.15'" />
+
+      <div class="glass-overlay" id="glassOverlay"></div>
+      <div class="chute-toast" id="chuteToast"></div>
+    </div>
+  </main>
+
+  <div class="drawer-backdrop" id="drawerBackdrop">
+    <aside class="drawer">
+      <div class="drawer-head">
+        <div>
+          <h3>سلة سناك بار</h3>
+          <div id="drawerTotal" style="color: var(--neon-green); font-size: 13px; font-weight: 700;">المجموع: 0 ر.س</div>
+        </div>
+        <button class="close-btn" id="closeCartBtn" type="button">✕</button>
+      </div>
+      <div class="drawer-list" id="drawerList"></div>
+      <button class="checkout-btn" id="checkoutBtn" type="button">إتمام الطلب</button>
+    </aside>
+  </div>
+
+  <script>
+    // عدّلي مسارات الصور هنا لتطابق أسماء الملفات في جذر المستودع (مثلاً 1798208...png أو snack1.png)
+    const items = [
+      { code: "01", name: "مشروب بارد", price: 15, img: "./snack1.png" },
+      { code: "02", name: "سينابون بوكس", price: 7, img: "./snack2.png" },
+      { code: "03", name: "كوكيز كيس", price: 10, img: "./snack3.png" },
+      { code: "04", name: "كيكة محلاة", price: 14, img: "./snack4.png" },
+      { code: "05", name: "كوكي دو", price: 12, img: "./snack5.png" },
+      { code: "06", name: "آيس ماتشا", price: 6, img: "./snack6.png" },
+      { code: "07", name: "مشروب غازي", price: 9, img: "./snack7.png" },
+      { code: "08", name: "عصير منعش", price: 8, img: "./snack8.png" },
+      { code: "09", name: "سناك مقرمش", price: 10, img: "./snack9.png" },
+      { code: "10", name: "كوب كوكيز", price: 8, img: "./snack10.png" },
+      { code: "11", name: "علبة بسكويت", price: 7, img: "./snack11.png" },
+      { code: "12", name: "كوب حلى", price: 11, img: "./snack12.png" },
+      { code: "13", name: "بوكس ميني", price: 13, img: "./snack13.png" },
+      { code: "14", name: "ويفر شوكولاتة", price: 6, img: "./snack14.png" },
+      { code: "15", name: "بار مكسرات", price: 9, img: "./snack15.png" },
+      { code: "16", name: "تارت صغير", price: 12, img: "./snack16.png" }
+    ];
+
+    const cart = new Map();
+    const glassOverlay = document.getElementById("glassOverlay");
+    const chuteToast = document.getElementById("chuteToast");
+
+    function showToast(text) {
+      chuteToast.textContent = text;
+      chuteToast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => chuteToast.classList.remove("show"), 1600);
+    }
+
+    function renderSlots() {
+      glassOverlay.innerHTML = "";
+      items.forEach((item) => {
+        const slot = document.createElement("div");
+        slot.className = "slot";
+        slot.dataset.code = item.code;
+        slot.innerHTML = `
+          <span class="slot-qty">0</span>
+          <img src="${item.img}" alt="${item.name}" onerror="this.style.opacity='0.25'" />
+          <span class="slot-price">${item.price} ر.س</span>
+        `;
+        slot.addEventListener("click", () => dispenseItem(item, slot));
+        glassOverlay.appendChild(slot);
+      });
+    }
+
+    function dispenseItem(item, slotEl) {
+      if (slotEl) {
+        const imgEl = slotEl.querySelector("img");
+        const rect = imgEl.getBoundingClientRect();
+        const flyer = document.createElement("img");
+        flyer.src = item.img;
+        flyer.className = "dropped-item";
+        flyer.style.left = `${rect.left + rect.width / 2}px`;
+        flyer.style.top = `${rect.top + rect.height / 2}px`;
+        document.body.appendChild(flyer);
+        setTimeout(() => flyer.remove(), 760);
+      }
+
+      const prev = cart.get(item.code) || { ...item, qty: 0 };
+      prev.qty += 1;
+      cart.set(item.code, prev);
+
+      showToast(`نزل: ${item.name} (${item.code})`);
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      let totalQty = 0;
+      let totalPrice = 0;
+      const rows = [];
+
+      items.forEach((item) => {
+        const entry = cart.get(item.code);
+        const qty = entry ? entry.qty : 0;
+        const slotEl = glassOverlay.querySelector(`[data-code="${item.code}"]`);
+        if (slotEl) {
+          slotEl.classList.toggle("has-qty", qty > 0);
+          slotEl.querySelector(".slot-qty").textContent = qty;
+        }
+        if (qty > 0) {
+          totalQty += qty;
+          totalPrice += qty * item.price;
+          rows.push(`
+            <div class="cart-item">
+              <img src="${item.img}" alt="${item.name}" onerror="this.style.opacity='0.2'" />
+              <div style="flex:1;">
+                <div style="font-size:13px;font-weight:700;">#${item.code} ${item.name}</div>
+                <div style="font-size:12px;color:var(--neon-green);">${qty} × ${item.price} ر.س</div>
+              </div>
+              <button class="remove-btn" type="button" onclick="removeCode('${item.code}')">حذف</button>
+            </div>
+          `);
+        }
+      });
+
+      document.getElementById("cartCount").textContent = totalQty;
+      document.getElementById("cartTotalMini").textContent = `${totalPrice} ر.س`;
+      document.getElementById("drawerTotal").textContent = `المجموع: ${totalPrice} ر.س`;
+      document.getElementById("drawerList").innerHTML =
+        rows.join("") || `<p style="opacity:0.7;font-size:13px;">السلة فارغة — اضغطي على أي منتج داخل الماكينة.</p>`;
+    }
+
+    window.removeCode = function (code) {
+      cart.delete(code);
+      updateCartUI();
+    };
+
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    document.getElementById("openCartBtn").addEventListener("click", () => drawerBackdrop.classList.add("open"));
+    document.getElementById("closeCartBtn").addEventListener("click", () => drawerBackdrop.classList.remove("open"));
+    drawerBackdrop.addEventListener("click", (e) => {
+      if (e.target === drawerBackdrop) drawerBackdrop.classList.remove("open");
+    });
+
+    document.getElementById("checkoutBtn").addEventListener("click", () => {
+      cart.clear();
+      updateCartUI();
+      showToast("تم تسجيل طلبك بالعافية");
+      drawerBackdrop.classList.remove("open");
+    });
+
+    renderSlots();
+    updateCartUI();
+  </script>
+</body>
+</html>
